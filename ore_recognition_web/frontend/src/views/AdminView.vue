@@ -9,6 +9,7 @@ import AdminUsers from './admin/AdminUsers.vue'
 import AdminRecords from './admin/AdminRecords.vue'
 import AdminBadcases from './admin/AdminBadcases.vue'
 import AdminOres from './admin/AdminOres.vue'
+import AdminQuiz from './admin/AdminQuiz.vue'
 
 const router = useRouter()
 const user = auth.user
@@ -18,6 +19,7 @@ const tabs = [
   { key: 'users', label: '用户管理', icon: '👥', subtitle: '搜索用户，查看每个人的识别次数' },
   { key: 'records', label: '识别记录', icon: '🖼️', subtitle: '全站识别记录，可按矿石类别筛选' },
   { key: 'badcases', label: '纠错反馈', icon: '🛠️', subtitle: '处理用户提交的识别纠错' },
+  { key: 'quiz', label: '题库管理', icon: '📝', subtitle: '查看题目、停用可疑题或错标题' },
   { key: 'ores', label: '知识卡', icon: '💎', subtitle: '编辑 5 类矿石的科普内容' }
 ]
 
@@ -26,6 +28,7 @@ const components = {
   users: AdminUsers,
   records: AdminRecords,
   badcases: AdminBadcases,
+  quiz: AdminQuiz,
   ores: AdminOres
 }
 

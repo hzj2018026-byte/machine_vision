@@ -91,6 +91,14 @@ onMounted(async () => {
         {{ active.fun_fact }}
       </p>
 
+      <div v-if="active.identification" class="knowledge" style="margin-top: 14px">
+        <h4>🔎 怎么辨别</h4>
+        <p>{{ active.identification }}</p>
+        <p v-if="active.confusable" class="muted" style="font-size: 12px">
+          容易混：{{ active.confusable }}
+        </p>
+      </div>
+
       <div class="detail-grid">
         <div class="detail-item">
           <span>莫氏硬度</span>

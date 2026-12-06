@@ -28,10 +28,13 @@ SECRET_KEY = os.getenv(
 )
 TOKEN_EXPIRE_DAYS = int(os.getenv("TOKEN_EXPIRE_DAYS", "7"))
 
-MODEL_PATH = Path(os.getenv(
-    "MODEL_PATH",
-    str(PROJECT_ROOT / "models" / "ore_classification_model.pth"),
-))
+# 默认优先使用 ResNet50 v2（清洗数据 + 3e-4 + 早停，测试 71.54%）；
+# 如果没有转换后的 checkpoint，则回退到原 ResNet18 教师模型。
+_DEFAULT_MODEL = PROJECT_ROOT / "models" / "ore_resnet50_v2.pth"
+if not _DEFAULT_MODEL.exists():
+    _DEFAULT_MODEL = PROJECT_ROOT / "models" / "ore_classification_model.pth"
+
+MODEL_PATH = Path(os.getenv("MODEL_PATH", str(_DEFAULT_MODEL)))
 
 UPLOAD_DIR = BACKEND_DIR / "media" / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -44,7 +47,7 @@ CORS_ORIGINS = [
     if origin.strip()
 ]
 
-CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.6"))
+CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.5"))
 USE_TTA = os.getenv("USE_TTA", "true").lower() in {"1", "true", "yes", "on"}
 
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "5"))

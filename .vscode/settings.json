@@ -1,4 +1,6 @@
 {
     "code-runner.runInTerminal": true,
-    "python.defaultInterpreterPath": "D:\\Win11Driver\\anaconda\\python.exe"
+    "python.defaultInterpreterPath": "D:\\Win11Driver\\anaconda\\python.exe",
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

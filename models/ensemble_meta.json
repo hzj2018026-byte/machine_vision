@@ -1,0 +1,14 @@
+{
+  "teacher_accuracy": 0.7028,
+  "student_accuracy": 0.6146,
+  "ensemble_accuracy": 0.6952,
+  "samples": 397,
+  "class_names": [
+    "方解石",
+    "石英",
+    "赤铁矿",
+    "长石",
+    "黄铁矿"
+  ],
+  "transform": "resize256+centercrop224+imagenet"
+}

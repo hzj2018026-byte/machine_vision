@@ -44,6 +44,8 @@ class OreCard(Base):
     luster: Mapped[str] = mapped_column(String(100), default="")
     streak: Mapped[str] = mapped_column(String(100), default="")
     fun_fact: Mapped[str] = mapped_column(Text, default="")
+    identification: Mapped[str] = mapped_column(Text, default="")
+    confusable: Mapped[str] = mapped_column(Text, default="")
 
 
 class RecognitionRecord(Base):
@@ -54,6 +56,7 @@ class RecognitionRecord(Base):
     image_path: Mapped[str] = mapped_column(String(255), default="")
     label: Mapped[str] = mapped_column(String(20), nullable=False)
     confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    model_id: Mapped[str] = mapped_column(String(30), default="resnet50_v2")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)
 
     user: Mapped[User | None] = relationship(back_populates="records")
@@ -85,3 +88,50 @@ class UserCollection(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
 
     user: Mapped[User] = relationship(back_populates="collection")
+
+
+class QuizQuestion(Base):
+    __tablename__ = "quiz_questions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    ore_key: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    image_path: Mapped[str] = mapped_column(String(255), nullable=False)
+    options_json: Mapped[str] = mapped_column(Text, nullable=False)
+    correct_label: Mapped[str] = mapped_column(String(20), nullable=False)
+    difficulty: Mapped[str] = mapped_column(String(10), default="易")
+    explanation: Mapped[str] = mapped_column(Text, default="")
+    source: Mapped[str] = mapped_column(String(20), default="train")
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+
+
+class QuizSession(Base):
+    __tablename__ = "quiz_sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True, index=True)
+    mode: Mapped[str] = mapped_column(String(20), default="random")
+    total: Mapped[int] = mapped_column(Integer, default=0)
+    correct: Mapped[int] = mapped_column(Integer, default=0)
+    started_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now)
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class QuizAttempt(Base):
+    __tablename__ = "quiz_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    session_id: Mapped[int | None] = mapped_column(
+        ForeignKey("quiz_sessions.id"), nullable=True, index=True)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id"), nullable=True, index=True)
+    question_id: Mapped[int] = mapped_column(
+        ForeignKey("quiz_questions.id"), nullable=False, index=True)
+    selected_label: Mapped[str] = mapped_column(String(20), nullable=False)
+    correct_label: Mapped[str] = mapped_column(String(20), nullable=False)
+    is_correct: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    time_spent_ms: Mapped[int] = mapped_column(Integer, default=0)
+    used_hint: Mapped[bool] = mapped_column(Boolean, default=False)
+    hint_model_id: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.now, index=True)

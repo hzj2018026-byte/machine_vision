@@ -1,0 +1,62 @@
+[
+  {
+    "id": "resnet50_v2",
+    "name": "ResNet50 v2",
+    "accuracy": 0.7154,
+    "tag": "精度优先",
+    "desc": "清洗数据 + 迁移学习，识别最准，速度中等。",
+    "checkpoint": "models/ore_resnet50_v2.pth",
+    "arch": "resnet50_v1",
+    "img_size": 224,
+    "preprocess": "caffe",
+    "center_crop": false,
+    "eval_tta": false
+  },
+  {
+    "id": "resnet18",
+    "name": "ResNet18",
+    "accuracy": 0.7028,
+    "tag": "均衡",
+    "desc": "160px 轻量教师，速度快，适合普通电脑。",
+    "checkpoint": "models/ore_classification_model.pth",
+    "arch": "resnet18",
+    "img_size": 224,
+    "preprocess": "imagenet",
+    "center_crop": true,
+    "eval_tta": false
+  },
+  {
+    "id": "student_cnn",
+    "name": "蒸馏学生",
+    "accuracy": 0.6146,
+    "tag": "极轻量",
+    "desc": "4 层 CNN 蒸馏，模型最小，适合 CPU/移动端。",
+    "checkpoint": "models/distilled_ore_model.pth",
+    "arch": "student_cnn",
+    "img_size": 224,
+    "preprocess": "imagenet",
+    "center_crop": true,
+    "eval_tta": false
+  },
+  {
+    "id": "mobilenet_v2",
+    "name": "MobileNetV2",
+    "accuracy": 0.6952,
+    "tag": "移动端",
+    "desc": "深度可分离卷积，参数少，适合手机端。",
+    "checkpoint": "models/ore_mobilenetv2.pth",
+    "arch": "mobilenet_v2",
+    "img_size": 224,
+    "preprocess": "imagenet",
+    "center_crop": false,
+    "eval_tta": false
+  },
+  {
+    "id": "ensemble",
+    "name": "集成模型",
+    "accuracy": 0.6952,
+    "tag": "更稳定",
+    "desc": "教师 + 学生融合，降低单模型波动。",
+    "members": ["resnet18", "student_cnn"]
+  }
+]

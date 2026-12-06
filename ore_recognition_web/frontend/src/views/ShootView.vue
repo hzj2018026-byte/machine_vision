@@ -1,13 +1,15 @@
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import PageHeader from '../components/PageHeader.vue'
 import OreArt from '../components/OreArt.vue'
 import CorrectionDialog from '../components/CorrectionDialog.vue'
+import ModelPicker from '../components/ModelPicker.vue'
 import api, { auth } from '../api'
 import { formatPercent } from '../utils/format'
 
 const router = useRouter()
+const route = useRoute()
 
 const fileInput = ref(null)
 const preview = ref('')
@@ -16,8 +18,26 @@ const error = ref('')
 const result = ref(null)
 const showCorrection = ref(false)
 const corrected = ref('')
+const models = ref([])
+const selectedModel = ref(localStorage.getItem('selected_model') || 'resnet50_v2')
 
 const loggedIn = computed(() => Boolean(auth.token))
+
+onMounted(async () => {
+  try {
+    models.value = await api.models()
+    const queryModel = String(route.query.model || '')
+    const candidate = [queryModel, selectedModel.value]
+      .find((id) => models.value.some((m) => m.id === id && m.available !== false))
+    if (candidate) selectedModel.value = candidate
+  } catch {
+    // 模型列表加载失败时仍可用后端默认模型
+  }
+})
+
+watch(selectedModel, (value) => {
+  if (value) localStorage.setItem('selected_model', value)
+})
 
 function pick() {
   fileInput.value?.click()
@@ -42,7 +62,7 @@ async function recognize(file) {
   loading.value = true
   error.value = ''
   try {
-    result.value = await api.predict(file)
+    result.value = await api.predict(file, selectedModel.value)
     speak(result.value.message)
   } catch (e) {
     error.value = e?.response?.data?.detail || '识别失败，请稍后重试'
@@ -93,9 +113,11 @@ onBeforeUnmount(() => {
   <main class="page">
     <h1 class="page-title">拍一拍矿石</h1>
     <p class="page-subtitle">
-      选择或拍摄一张矿石照片，系统会调用 ResNet18 模型识别。登录后识别结果会进入你的
+      选择模型，再上传一张矿石照片。不同模型的准确率与适用场景见下方说明；登录后识别结果会进入你的
       个人记录，并点亮矿石图鉴。
     </p>
+
+    <ModelPicker v-model="selectedModel" :models="models" />
 
     <div class="shoot-grid">
       <section class="card shoot-panel">
@@ -160,6 +182,7 @@ onBeforeUnmount(() => {
               >
                 {{ result.uncertain ? '不太确定' : '识别成功' }}
               </span>
+              <span class="chip" style="margin-left: 6px">{{ result.model_name }}</span>
               <h2 class="result-label">{{ result.label }}</h2>
               <p class="result-message">{{ result.message }}</p>
             </div>

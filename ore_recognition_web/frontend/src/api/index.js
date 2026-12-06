@@ -43,11 +43,24 @@ const api = {
   ore: (key) => request.get(`/ores/${encodeURIComponent(key)}`),
 
   // 识别
-  predict: (file) => {
+  models: () => request.get('/models'),
+  predict: (file, modelId = 'resnet50_v2') => {
     const form = new FormData()
     form.append('file', file)
+    form.append('model_id', modelId)
     // 不要手写 Content-Type，浏览器/Axios 需要自动补上 multipart 的 boundary
     return request.post('/predict', form)
+  },
+
+  // 答题
+  quiz: {
+    questions: (params) => request.get('/quiz/questions', { params }),
+    startSession: (payload) => request.post('/quiz/sessions', payload),
+    answer: (payload) => request.post('/quiz/answer', payload),
+    hint: (payload) => request.post('/quiz/hint', payload),
+    wrongBook: (limit = 50) =>
+      request.get('/quiz/wrong-book', { params: { limit } }),
+    stats: () => request.get('/quiz/stats')
   },
 
   // 认证
@@ -70,7 +83,11 @@ const api = {
     handleBadcase: (id, handled) =>
       request.patch(`/admin/badcases/${id}`, { handled }),
     updateOre: (key, payload) =>
-      request.put(`/admin/ores/${encodeURIComponent(key)}`, payload)
+      request.put(`/admin/ores/${encodeURIComponent(key)}`, payload),
+    quizQuestions: (params) =>
+      request.get('/admin/quiz/questions', { params }),
+    toggleQuizQuestion: (id, enabled) =>
+      request.patch(`/admin/quiz/questions/${id}`, { enabled })
   }
 }
 

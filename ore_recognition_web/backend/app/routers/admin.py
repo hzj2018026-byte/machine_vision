@@ -1,4 +1,5 @@
-"""管理端接口：概览、用户、识别记录、纠错、知识卡。"""
+"""管理端接口：概览、用户、识别记录、纠错、知识卡、题库。"""
+import json
 from datetime import date, datetime, time, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -7,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import get_admin_user
-from ..models import Badcase, OreCard, RecognitionRecord, User
+from ..models import Badcase, OreCard, QuizQuestion, RecognitionRecord, User
 from ..schemas import (
     AdminBadcaseOut,
     AdminBadcasePageOut,
@@ -19,8 +20,11 @@ from ..schemas import (
     BadcaseHandleIn,
     DayCount,
     LabelCount,
+    AdminQuizPageOut,
+    AdminQuizQuestionOut,
     OreCardOut,
     OreCardUpdate,
+    QuizQuestionToggleIn,
 )
 
 router = APIRouter(prefix="/api/admin", tags=["管理端"])
@@ -260,3 +264,72 @@ def update_ore(
     db.commit()
     db.refresh(card)
     return card
+
+
+@router.get("/quiz/questions", response_model=AdminQuizPageOut)
+def list_quiz_questions(
+    ore_key: str = "",
+    query: str = "",
+    page: int = 1,
+    page_size: int = 10,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_admin_user),
+):
+    page, page_size = _paging(page, page_size)
+    base = db.query(QuizQuestion)
+    if ore_key:
+        base = base.filter(QuizQuestion.ore_key == ore_key)
+    keyword = query.strip()
+    if keyword:
+        like = f"%{keyword}%"
+        base = base.filter(or_(
+            QuizQuestion.ore_key.like(like),
+            QuizQuestion.correct_label.like(like),
+            QuizQuestion.explanation.like(like),
+        ))
+    total = base.count()
+    rows = (
+        base.order_by(QuizQuestion.id.asc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+        .all()
+    )
+    items = [
+        AdminQuizQuestionOut(
+            id=row.id,
+            ore_key=row.ore_key,
+            image_path=row.image_path,
+            options=json.loads(row.options_json),
+            correct_label=row.correct_label,
+            difficulty=row.difficulty,
+            source=row.source,
+            enabled=row.enabled,
+        )
+        for row in rows
+    ]
+    return AdminQuizPageOut(total=total, items=items)
+
+
+@router.patch("/quiz/questions/{question_id}", response_model=AdminQuizQuestionOut)
+def toggle_quiz_question(
+    question_id: int,
+    payload: QuizQuestionToggleIn,
+    db: Session = Depends(get_db),
+    _: User = Depends(get_admin_user),
+):
+    row = db.get(QuizQuestion, question_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="题目不存在")
+    row.enabled = payload.enabled
+    db.commit()
+    db.refresh(row)
+    return AdminQuizQuestionOut(
+        id=row.id,
+        ore_key=row.ore_key,
+        image_path=row.image_path,
+        options=json.loads(row.options_json),
+        correct_label=row.correct_label,
+        difficulty=row.difficulty,
+        source=row.source,
+        enabled=row.enabled,
+    )

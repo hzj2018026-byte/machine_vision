@@ -13,9 +13,14 @@ const links = computed(() => {
   const items = [
     { path: '/', label: '首页' },
     { path: '/shoot', label: '拍一拍' },
-    { path: '/gallery', label: '矿石图鉴' }
+    { path: '/quiz', label: '答题' },
+    { path: '/gallery', label: '矿石图鉴' },
+    { path: '/models', label: '模型' }
   ]
-  if (loggedIn.value) items.push({ path: '/history', label: '我的记录' })
+  if (loggedIn.value) {
+    items.push({ path: '/quiz/stats', label: '学习数据' })
+    items.push({ path: '/history', label: '我的记录' })
+  }
   if (user.value?.is_admin) items.push({ path: '/admin', label: '管理端' })
   return items
 })

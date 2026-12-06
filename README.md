@@ -51,8 +51,10 @@ python 7.distillation_predictor.py
 
 - 后端：FastAPI + SQLAlchemy + MySQL（也可用 SQLite 演示）
 - 前端：Vue 3 + Vite
-- 模型：直接读取 `models/ore_classification_model.pth`，自动适配 160/224 输入尺寸
-- 功能：拍照识别、Top-3、知识卡、图鉴、识别记录、纠错、登录注册、管理端
+- 模型：5 个可选模型（ResNet50 v2 / ResNet18 / 蒸馏学生 / MobileNetV2 / 集成），
+  默认 ResNet50 v2（224，测试 71.54%）
+- 功能：拍一拍多模型识别、Top-3、知识卡/图鉴、答题闯关、错题本、学习数据、
+  识别记录、纠错、登录注册、管理端（含题库管理）
 
 快速启动：
 
@@ -87,3 +89,12 @@ user  / 123456
 ```
 
 详细原理、参数说明与排错可参考 `图像分类项目开发说明文档.md`（该文档以水果分类为例，本项目已替换为矿石类别）。
+
+## 附加实验：ResNet50 CIFAR-100
+
+`resnet50_cifar100/` 是另一份实验指导书《基于 ResNet50 的 CIFAR-100 图片分类》的
+独立实现（Keras/TensorFlow 版），包含数据准备、ResNet50 网络构建、训练和 Top-5
+图片识别，与上面的矿石分类项目互不影响。该目录也已适配本项目的矿石 5 类数据，
+默认使用矿石数据训练：`prepare_custom_data.py` → `ResNet50_train.py` →
+`ResNet50_test.py`。使用方式见
+[resnet50_cifar100/README.md](resnet50_cifar100/README.md)。

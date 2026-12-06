@@ -10,11 +10,16 @@ ADMIN_PASSWORD = "123456"
 
 
 def seed_ore_cards(db: Session) -> None:
-    existing = {card.key for card in db.query(OreCard).all()}
+    existing = {card.key: card for card in db.query(OreCard).all()}
     for item in ORE_CARDS:
-        if item["key"] in existing:
+        card = existing.get(item["key"])
+        if card is None:
+            db.add(OreCard(**item))
             continue
-        db.add(OreCard(**item))
+        # 老数据库补上新增的“鉴别要点/易混矿物”字段
+        for field in ("identification", "confusable"):
+            if not getattr(card, field, "") and item.get(field):
+                setattr(card, field, item[field])
     db.commit()
 
 

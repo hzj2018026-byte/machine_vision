@@ -1,0 +1,9 @@
+# ResNet50 CIFAR-100 实验依赖
+# TensorFlow 2.10 是最后一个官方支持原生 Windows GPU 的版本，需要 Python 3.7~3.10。
+tensorflow==2.10.0
+keras==2.10.0
+numpy>=1.21,<2
+scipy>=1.7,<1.13
+Pillow>=9.0
+matplotlib>=3.5
+tqdm>=4.60

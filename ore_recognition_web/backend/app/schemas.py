@@ -45,6 +45,8 @@ class OreCardOut(BaseModel):
     luster: str
     streak: str
     fun_fact: str
+    identification: str = ""
+    confusable: str = ""
 
 
 class OreCardUpdate(BaseModel):
@@ -56,6 +58,8 @@ class OreCardUpdate(BaseModel):
     luster: str | None = None
     streak: str | None = None
     fun_fact: str | None = None
+    identification: str | None = None
+    confusable: str | None = None
 
 
 # ---------- 识别 ----------
@@ -72,6 +76,8 @@ class PredictOut(BaseModel):
     top3: list[TopItem]
     card: OreCardOut | None = None
     record_id: int
+    model_id: str = "resnet50_v2"
+    model_name: str = "ResNet50 v2"
 
 
 # ---------- 个人数据 ----------
@@ -82,6 +88,7 @@ class RecordOut(BaseModel):
     image_path: str
     label: str
     confidence: float
+    model_id: str
     created_at: datetime
 
 
@@ -189,3 +196,100 @@ class AdminBadcasePageOut(BaseModel):
 
 class BadcaseHandleIn(BaseModel):
     handled: bool
+
+
+# ---------- 答题 ----------
+class QuizQuestionOut(BaseModel):
+    id: int
+    image_url: str
+    options: list[str]
+    difficulty: str
+
+
+class QuizSessionIn(BaseModel):
+    mode: str = "random"
+    total: int = 10
+
+
+class QuizSessionOut(BaseModel):
+    id: int
+    mode: str
+    total: int
+
+
+class QuizAnswerIn(BaseModel):
+    question_id: int
+    selected_label: str
+    time_spent_ms: int = 0
+    session_id: int | None = None
+    used_hint: bool = False
+    hint_model_id: str | None = None
+
+
+class QuizAnswerOut(BaseModel):
+    is_correct: bool
+    correct_label: str
+    explanation: str
+    card: OreCardOut | None = None
+    session_id: int
+    answered: int
+    correct: int
+    accuracy: float
+
+
+class QuizWrongOut(BaseModel):
+    question: QuizQuestionOut
+    selected_label: str
+    correct_label: str
+    explanation: str
+    wrong_count: int
+    last_at: datetime
+
+
+class QuizClassStat(BaseModel):
+    label: str
+    total: int
+    correct: int
+    accuracy: float
+
+
+class QuizStatsOut(BaseModel):
+    total: int
+    correct: int
+    accuracy: float
+    per_class: list[QuizClassStat]
+    days: list[DayCount]
+    streak: int
+    wrong_count: int
+
+
+class QuizHintIn(BaseModel):
+    question_id: int
+    model_id: str = "resnet50_v2"
+
+
+class QuizHintOut(BaseModel):
+    model_id: str
+    model_name: str
+    top3: list[TopItem]
+
+
+# ---------- 管理端：题库 ----------
+class AdminQuizQuestionOut(BaseModel):
+    id: int
+    ore_key: str
+    image_path: str
+    options: list[str]
+    correct_label: str
+    difficulty: str
+    source: str
+    enabled: bool
+
+
+class AdminQuizPageOut(BaseModel):
+    total: int
+    items: list[AdminQuizQuestionOut]
+
+
+class QuizQuestionToggleIn(BaseModel):
+    enabled: bool

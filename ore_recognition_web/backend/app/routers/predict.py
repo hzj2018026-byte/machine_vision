@@ -1,7 +1,7 @@
 """图片识别主流程。"""
 import uuid
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from PIL import Image
 from sqlalchemy.orm import Session
 
@@ -18,6 +18,7 @@ router = APIRouter(prefix="/api", tags=["识别"])
 @router.post("/predict", response_model=PredictOut)
 async def predict(
     file: UploadFile = File(...),
+    model_id: str = Form("resnet50_v2"),
     db: Session = Depends(get_db),
     user: User | None = Depends(get_optional_user),   # 游客也可以识别
 ):
@@ -51,7 +52,7 @@ async def predict(
         raise HTTPException(status_code=400, detail="图片无法解析，请换一张试试")
 
     try:
-        result = model_service.predict(image)
+        result = model_service.predict(image, model_id=model_id)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
 
@@ -71,6 +72,7 @@ async def predict(
         image_path=f"/media/uploads/{filename}",
         label=label,
         confidence=confidence,
+        model_id=result.get("model_id", model_id),
     )
     db.add(record)
     db.commit()
@@ -98,4 +100,6 @@ async def predict(
         top3=result["top3"],
         card=OreCardOut.model_validate(card) if card else None,
         record_id=record.id,
+        model_id=result.get("model_id", model_id),
+        model_name=result.get("model_name", model_id),
     )
